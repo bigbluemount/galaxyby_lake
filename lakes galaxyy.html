@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galaxyyyyyy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        canvas {
+            display: block;
+        }
+        
+        .header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 300;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #762de5, #2e48e6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(118, 45, 229, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            opacity: 0.8;
+            margin-left: 5px;
+        }
+        
+        .controls-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px;
+            width: 320px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .controls-title {
+            font-size: 1.4rem;
+            font-weight: 400;
+        }
+        
+        .panel-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .panel-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .group-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #8a8aff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .group-title i {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+        
+        .slider-container {
+            margin-bottom: 12px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .slider-value {
+            color: #aaa;
+        }
+        
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #762de5;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .slider::-webkit-slider-thumb:hover {
+            background: #8a48ff;
+            transform: scale(1.1);
+        }
+        
+        .color-picker {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .color-label {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+        
+        .color-input {
+            width: 60px;
+            height: 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: transparent;
+        }
+        
+        .button {
+            width: 100%;
+            padding: 10px;
+            background: rgba(118, 45, 229, 0.3);
+            border: 1px solid rgba(118, 45, 229, 0.5);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-top: 5px;
+            transition: all 0.3s;
+        }
+        
+        .button:hover {
+            background: rgba(118, 45, 229, 0.5);
+        }
+        
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .toggle-label {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #762de5;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 300px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .instructions h3 {
+            margin-bottom: 8px;
+            color: #8a8aff;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .particle-count {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        /* Hide controls on small screens */
+        @media (max-width: 768px) {
+            .controls-container {
+                width: 280px;
+                right: 10px;
+                top: 10px;
+            }
+            
+            .instructions {
+                display: none;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+        }
+        
+       
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="header">
+        <h1>Lake's Galaxy</h1>
+        <div class="subtitle">bored af</div>
+    </div>
+    
+    <div class="controls-container" id="controls-panel">
+        <div class="controls-header">
+            <div class="controls-title">Galaxy Controls</div>
+            <button class="panel-toggle" id="toggle-panel">−</button>
+        </div>
+        
+        <div class="control-group">
+            <div class="group-title">Particle Controls</div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Particle Count</span>
+                    <span class="slider-value" id="particle-count-value">250,000</span>
+                </div>
+                <input type="range" min="50000" max="1000000" value="250000" step="50000" class="slider" id="particle-count">
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Particle Size</span>
+                    <span class="slider-value" id="particle-size-value">2.0</span>
+                </div>
+                <input type="range" min="0.5" max="5" value="2.0" step="0.1" class="slider" id="particle-size">
+            </div>
+        </div>
+        
+        <div class="control-group">
+            <div class="group-title">Galaxy Structure</div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Radius</span>
+                    <span class="slider-value" id="radius-value">40</span>
+                </div>
+                <input type="range" min="10" max="80" value="40" step="1" class="slider" id="radius">
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Spread</span>
+                    <span class="slider-value" id="spread-value">0.8</span>
+                </div>
+                <input type="range" min="0.1" max="2" value="0.8" step="0.1" class="slider" id="spread">
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Branch Count</span>
+                    <span class="slider-value" id="branch-value">5</span>
+                </div>
+                <input type="range" min="2" max="8" value="5" step="1" class="slider" id="branches">
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Randomness</span>
+                    <span class="slider-value" id="randomness-value">0.6</span>
+                </div>
+                <input type="range" min="0" max="1" value="0.6" step="0.05" class="slider" id="randomness">
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Randomness Power</span>
+                    <span class="slider-value" id="randomness-power-value">3</span>
+                </div>
+                <input type="range" min="1" max="5" value="3" step="0.5" class="slider" id="randomness-power">
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Vertical Offset</span>
+                    <span class="slider-value" id="inside-value">0.5</span>
+                </div>
+                <input type="range" min="0" max="2" value="0.5" step="0.1" class="slider" id="inside">
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Rotation Speed</span>
+                    <span class="slider-value" id="rotation-value">0.2</span>
+                </div>
+                <input type="range" min="0" max="1" value="0.2" step="0.05" class="slider" id="rotation">
+            </div>
+        </div>
+        
+        <div class="control-group">
+            <div class="group-title">Color Controls</div>
+            
+            <div class="color-picker">
+                <div class="color-label">Inner Color</div>
+                <input type="color" class="color-input" id="inner-color" value="#762de5">
+            </div>
+            
+            <div class="color-picker">
+                <div class="color-label">Outer Color</div>
+                <input type="color" class="color-input" id="outer-color" value="#2e48e6">
+            </div>
+        </div>
+        
+        <div class="control-group">
+            <div class="group-title">Effects</div>
+            
+            <div class="toggle-container">
+                <div class="toggle-label">Auto Rotation</div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="auto-rotation" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            
+            <div class="toggle-container">
+                <div class="toggle-label">Camera Sway</div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="camera-sway" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            
+            <button class="button" id="reset-camera">Reset Camera</button>
+            <button class="button" id="regenerate">Regenerate Galaxy</button>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    
+    <script>
+       
+        class GalaxySimulation {
+            constructor() {
+                
+                this.parameters = {
+                    count: 250000,
+                    size: 2.0,
+                    radius: 40,
+                    branches: 5,
+                    spread: 0.8,
+                    randomness: 0.6,
+                    randomnessPower: 3,
+                    inside: 0.5,
+                    rotation: 0.2,
+                    innerColor: '#762de5',
+                    outerColor: '#2e48e6'
+                };
+                
+                
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                this.particles = null;
+                this.clock = new THREE.Clock();
+                this.autoRotation = true;
+                this.cameraSway = true;
+                this.cameraTime = 0;
+                
+                
+                this.init();
+                this.setupEventListeners();
+                this.createGalaxy();
+                this.animate();
+            }
+            
+            init() {
+                
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x000000);
+                
+                
+                this.camera = new THREE.PerspectiveCamera(
+                    75, 
+                    window.innerWidth / window.innerHeight, 
+                    0.1, 
+                    1000
+                );
+                this.camera.position.set(0, 30, 60);
+                
+                
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    powerPreference: "high-performance"
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.setAnimationLoop(() => this.animate());
+                
+                
+                const container = document.getElementById('canvas-container');
+                container.appendChild(this.renderer.domElement);
+                
+                
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.rotateSpeed = 0.5;
+                this.controls.minDistance = 20;
+                this.controls.maxDistance = 150;
+                this.controls.maxPolarAngle = Math.PI / 2;
+                this.controls.autoRotate = false; 
+                
+               
+                window.addEventListener('resize', () => this.onWindowResize());
+                
+                
+                const ambientLight = new THREE.AmbientLight(0x222222);
+                this.scene.add(ambientLight);
+                
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.3);
+                directionalLight.position.set(5, 5, 5);
+                this.scene.add(directionalLight);
+            }
+            
+            createGalaxy() {
+                
+                if (this.particles) {
+                    this.scene.remove(this.particles);
+                    this.particles.geometry.dispose();
+                    this.particles.material.dispose();
+                }
+                
+                
+                const geometry = new THREE.BufferGeometry();
+                const positions = new Float32Array(this.parameters.count * 3);
+                const colors = new Float32Array(this.parameters.count * 3);
+                
+               
+                const innerColor = new THREE.Color(this.parameters.innerColor);
+                const outerColor = new THREE.Color(this.parameters.outerColor);
+                
+                
+                for (let i = 0; i < this.parameters.count; i++) {
+                    const i3 = i * 3;
+                    
+                    
+                    const radius = Math.random() * this.parameters.radius;
+                    const spreadAngle = radius * this.parameters.spread;
+                    const branchAngle = (i % this.parameters.branches) / this.parameters.branches * Math.PI * 2;
+                    
+                    
+                    const randomX = Math.pow(Math.random(), this.parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * this.parameters.randomness * radius;
+                    const randomY = Math.pow(Math.random(), this.parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * this.parameters.randomness * radius * this.parameters.inside;
+                    const randomZ = Math.pow(Math.random(), this.parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * this.parameters.randomness * radius;
+                    
+                    
+                    positions[i3] = Math.cos(branchAngle + spreadAngle) * radius + randomX;
+                    positions[i3 + 1] = randomY;
+                    positions[i3 + 2] = Math.sin(branchAngle + spreadAngle) * radius + randomZ;
+                    
+                    
+                    const distance = radius / this.parameters.radius;
+                    const mixedColor = innerColor.clone().lerp(outerColor, distance);
+                    
+                    
+                    const colorRandomness = 0.1;
+                    colors[i3] = mixedColor.r + (Math.random() - 0.5) * colorRandomness;
+                    colors[i3 + 1] = mixedColor.g + (Math.random() - 0.5) * colorRandomness;
+                    colors[i3 + 2] = mixedColor.b + (Math.random() - 0.5) * colorRandomness;
+                }
+                
+                
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                
+                
+                const material = new THREE.PointsMaterial({
+                    size: this.parameters.size,
+                    vertexColors: true,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                
+               
+                this.particles = new THREE.Points(geometry, material);
+                this.scene.add(this.particles);
+                
+                
+                document.getElementById('current-particle-count').textContent = 
+                    this.parameters.count.toLocaleString();
+            }
+            
+            animate() {
+                const elapsedTime = this.clock.getElapsedTime();
+                const deltaTime = this.clock.getDelta();
+                
+                
+                if (this.particles) {
+                    this.particles.rotation.y = elapsedTime * this.parameters.rotation * 0.1;
+                }
+                
+                
+                if (this.autoRotation) {
+                    this.cameraTime += deltaTime * 0.2;
+                    const radius = 60;
+                    const x = Math.cos(this.cameraTime) * radius;
+                    const z = Math.sin(this.cameraTime) * radius;
+                    
+                    
+                    if (!this.controls.enabled) {
+                        this.camera.position.x += (x - this.camera.position.x) * 0.01;
+                        this.camera.position.z += (z - this.camera.position.z) * 0.01;
+                        this.camera.lookAt(0, 0, 0);
+                    }
+                }
+                
+                
+                if (this.cameraSway && this.controls.enabled) {
+                    const swayAmount = 0.3;
+                    const swayX = Math.sin(elapsedTime * 0.2) * swayAmount;
+                    const swayY = Math.cos(elapsedTime * 0.15) * swayAmount;
+                    this.camera.position.x += swayX;
+                    this.camera.position.y += swayY;
+                    this.controls.update();
+                }
+                
+                
+                if (this.controls && this.controls.enabled) {
+                    this.controls.update();
+                }
+                
+                
+                this.renderer.render(this.scene, this.camera);
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+            
+            setupEventListeners() {
+                
+                document.getElementById('toggle-panel').addEventListener('click', () => {
+                    const panel = document.getElementById('controls-panel');
+                    const toggleBtn = document.getElementById('toggle-panel');
+                    
+                    if (panel.style.transform === 'translateX(0px)') {
+                        panel.style.transform = 'translateX(350px)';
+                        toggleBtn.textContent = '+';
+                    } else {
+                        panel.style.transform = 'translateX(0px)';
+                        toggleBtn.textContent = '−';
+                    }
+                });
+                
+                
+                const particleCountSlider = document.getElementById('particle-count');
+                const particleCountValue = document.getElementById('particle-count-value');
+                
+                particleCountSlider.addEventListener('input', (e) => {
+                    const value = parseInt(e.target.value);
+                    this.parameters.count = value;
+                    particleCountValue.textContent = value.toLocaleString();
+                });
+                
+                particleCountSlider.addEventListener('change', () => {
+                    this.createGalaxy();
+                });
+                
+                
+                const particleSizeSlider = document.getElementById('particle-size');
+                const particleSizeValue = document.getElementById('particle-size-value');
+                
+                particleSizeSlider.addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    this.parameters.size = value;
+                    particleSizeValue.textContent = value.toFixed(1);
+                    
+                    if (this.particles) {
+                        this.particles.material.size = value;
+                    }
+                });
+                
+                
+                const radiusSlider = document.getElementById('radius');
+                const radiusValue = document.getElementById('radius-value');
+                
+                radiusSlider.addEventListener('input', (e) => {
+                    const value = parseInt(e.target.value);
+                    this.parameters.radius = value;
+                    radiusValue.textContent = value;
+                });
+                
+                radiusSlider.addEventListener('change', () => {
+                    this.createGalaxy();
+                });
+                
+                
+                const spreadSlider = document.getElementById('spread');
+                const spreadValue = document.getElementById('spread-value');
+                
+                spreadSlider.addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    this.parameters.spread = value;
+                    spreadValue.textContent = value.toFixed(1);
+                });
+                
+                spreadSlider.addEventListener('change', () => {
+                    this.createGalaxy();
+                });
+                
+                
+                const branchesSlider = document.getElementById('branches');
+                const branchValue = document.getElementById('branch-value');
+                
+                branchesSlider.addEventListener('input', (e) => {
+                    const value = parseInt(e.target.value);
+                    this.parameters.branches = value;
+                    branchValue.textContent = value;
+                });
+                
+                branchesSlider.addEventListener('change', () => {
+                    this.createGalaxy();
+                });
+                
+                
+                const randomnessSlider = document.getElementById('randomness');
+                const randomnessValue = document.getElementById('randomness-value');
+                
+                randomnessSlider.addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    this.parameters.randomness = value;
+                    randomnessValue.textContent = value.toFixed(2);
+                });
+                
+                randomnessSlider.addEventListener('change', () => {
+                    this.createGalaxy();
+                });
+                
+                
+                const randomnessPowerSlider = document.getElementById('randomness-power');
+                const randomnessPowerValue = document.getElementById('randomness-power-value');
+                
+                randomnessPowerSlider.addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    this.parameters.randomnessPower = value;
+                    randomnessPowerValue.textContent = value.toFixed(1);
+                });
+                
+                randomnessPowerSlider.addEventListener('change', () => {
+                    this.createGalaxy();
+                });
+                
+                
+                const insideSlider = document.getElementById('inside');
+                const insideValue = document.getElementById('inside-value');
+                
+                insideSlider.addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    this.parameters.inside = value;
+                    insideValue.textContent = value.toFixed(1);
+                });
+                
+                insideSlider.addEventListener('change', () => {
+                    this.createGalaxy();
+                });
+                
+                
+                const rotationSlider = document.getElementById('rotation');
+                const rotationValue = document.getElementById('rotation-value');
+                
+                rotationSlider.addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    this.parameters.rotation = value;
+                    rotationValue.textContent = value.toFixed(2);
+                });
+                
+                // Color mattaam guys
+                const innerColorPicker = document.getElementById('inner-color');
+                const outerColorPicker = document.getElementById('outer-color');
+                
+                innerColorPicker.addEventListener('change', (e) => {
+                    this.parameters.innerColor = e.target.value;
+                    this.createGalaxy();
+                });
+                
+                outerColorPicker.addEventListener('change', (e) => {
+                    this.parameters.outerColor = e.target.value;
+                    this.createGalaxy();
+                });
+                
+                
+                const autoRotationToggle = document.getElementById('auto-rotation');
+                autoRotationToggle.addEventListener('change', (e) => {
+                    this.autoRotation = e.target.checked;
+                    this.controls.enabled = !this.autoRotation;
+                    
+                    if (!this.autoRotation) {
+                        this.controls.reset();
+                    }
+                });
+                
+               
+                const cameraSwayToggle = document.getElementById('camera-sway');
+                cameraSwayToggle.addEventListener('change', (e) => {
+                    this.cameraSway = e.target.checked;
+                });
+                
+                    
+                document.getElementById('reset-camera').addEventListener('click', () => {
+                    this.camera.position.set(0, 30, 60);
+                    this.camera.lookAt(0, 0, 0);
+                    this.controls.reset();
+                });
+                
+             
+                document.getElementById('regenerate').addEventListener('click', () => {
+                    this.createGalaxy();
+                });
+                
+            
+                this.renderer.domElement.addEventListener('dblclick', () => {
+                    this.camera.position.set(0, 30, 60);
+                    this.camera.lookAt(0, 0, 0);
+                    this.controls.reset();
+                });
+                
+                document.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 768) {
+                        const controlsPanel = document.getElementById('controls-panel');
+                        const toggleBtn = document.getElementById('toggle-panel');
+                        
+                        if (!controlsPanel.contains(e.target) && e.target !== toggleBtn) {
+                            controlsPanel.style.transform = 'translateX(350px)';
+                            toggleBtn.textContent = '+';
+                        }
+                    }
+                });
+            }
+        }
+        
+        window.addEventListener('load', () => {
+            const simulation = new GalaxySimulation();
+            
+            window.simulation = simulation;
+        });
+    </script>
+</body>
+</html>
